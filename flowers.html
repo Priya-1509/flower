@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Flower Shop</title>
+  <style>
+    body { font-family: Arial; margin: 0; padding: 0; background: #fef6f0; }
+    header { background: #ffb6c1; padding: 1rem; text-align: center; font-size: 40px; color: white; }
+    .shop { display: flex; flex-wrap: wrap; justify-content: center; padding: 2rem; }
+    .flower { background: white; border: 1px solid #ddd; margin: 1rem; padding: 1rem; width: 200px; text-align: center; border-radius: 8px; }
+    .flower img { width: 100%; border-radius: 8px; }
+    button { background: #ff69b4; color: white; border: none; padding: 0.5rem 1rem; margin-top: 0.5rem; cursor: pointer; border-radius: 4px; }
+    #cart { position: fixed; bottom: 0; right: 0; background: white; border: 1px solid #ccc; padding: 1rem; width: 300px; max-height: 300px; overflow-y: auto; }
+    #cart h3 { margin-top: 0; }
+    #submit-btn { background: #32cd32; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <header>🌸 Flower Shop</header>
+  <div class="shop" id="shop"></div>
+  <div id="cart">
+    <h3>🛒 Cart</h3>
+    <ul id="cart-items"></ul>
+    <button id="submit-btn" onclick="submitOrder()">Submit Order</button>
+  </div>
+
+  <script>
+    const flowers = [
+      { name: "Rose", price: 20, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSm4hwcTx3WsuEpFE0Se0aRjOtkW4bfD8QQFw&s" },
+      { name: "Tulip", price: 8, img: "https://www.frinza.com/assets/templatedata/images/products/3ecf4d87de28f6f121a9fa38bec8d18e.jpg" },
+      { name: "Lily", price: 12, img: "https://www.juneflowers.com/wp-content/uploads/2022/08/Lovely-Lily-Arrangement.jpg" },
+      { name:"Lotus",price:15,img: "https://m.media-amazon.com/images/I/71in42cRfkL._UF894,1000_QL80_.jpg" }
+    ];
+
+    const shop = document.getElementById("shop");
+    const cartItems = document.getElementById("cart-items");
+
+    // Render flower cards
+    flowers.forEach(flower => {
+      const div = document.createElement("div");
+      div.className = "flower";
+      div.innerHTML = `
+        <img src="${flower.img}" alt="${flower.name}" />
+        <h4>${flower.name}</h4>
+        <p>₹${flower.price}</p>
+        <button onclick="addToCart('${flower.name}', ${flower.price})">Add to Cart</button>
+      `;
+      shop.appendChild(div);
+    });
+
+    // Add item to cart and store in localStorage
+    function addToCart(name, price) {
+      const cart = JSON.parse(localStorage.getItem("cart")) || [];
+      cart.push({ name, price });
+      localStorage.setItem("cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    // Render cart items from localStorage
+    function renderCart() {
+      cartItems.innerHTML = "";
+      const cart = JSON.parse(localStorage.getItem("cart")) || [];
+      cart.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = `${item.name} - ₹${item.price}`;
+        cartItems.appendChild(li);
+      });
+    }
+
+    // Submit order and clear cart
+    function submitOrder() {
+      const cart = JSON.parse(localStorage.getItem("cart")) || [];
+      if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+      }
+
+      let summary = "You ordered:\n";
+      cart.forEach(item => {
+        summary += `- ${item.name} ₹${item.price}\n`;
+      });
+
+      alert(summary + "\nThank you for shopping with us! 🌸");
+      localStorage.removeItem("cart");
+      renderCart();
+    }
+
+    // Load cart on page load
+    renderCart();
+  </script>
+</body>
+</html>
